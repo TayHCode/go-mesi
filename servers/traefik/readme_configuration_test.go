@@ -20,6 +20,11 @@ func TestREADMEConfigurationOptions(t *testing.T) {
 	table := regexp.MustCompile("(?m)(?:^\\|[^\n]*\n?)+").FindString(section)
 
 	t.Run("general options section", func(t *testing.T) {
+		_, rows, _ := strings.Cut(table, "\n")
+		separator, _, _ := strings.Cut(rows, "\n")
+		if !regexp.MustCompile("^\\|(?:[ \t]*:?-+:?[ \t]*\\|){4}[ \t]*$").MatchString(separator) {
+			t.Fatal("general options table must have a four-column Markdown header separator")
+		}
 		if !regexp.MustCompile("(?m)^\\| *`?maxDepth`? *\\|").MatchString(table) {
 			t.Error("Configuration Options section must contain the general options table")
 		}
