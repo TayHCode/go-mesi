@@ -12,21 +12,21 @@ func TestREADMEConfigurationOptions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	readme := string(data)
+	_, section, ok := strings.Cut(string(data), "\n## Configuration Options\n")
+	if !ok {
+		t.Fatal("general options table must have a top-level Configuration Options heading, not be nested under a cache backend")
+	}
+	section, _, _ = strings.Cut(section, "\n#")
+	table := regexp.MustCompile("(?m)(?:^\\|[^\n]*\n?)+").FindString(section)
 
 	t.Run("general options section", func(t *testing.T) {
-		_, section, ok := strings.Cut(readme, "\n## Configuration Options\n")
-		if !ok {
-			t.Fatal("general options table must have a top-level Configuration Options heading, not be nested under a cache backend")
-		}
-		section, _, _ = strings.Cut(section, "\n## ")
-		if !strings.Contains(section, "| `maxDepth` |") {
+		if !regexp.MustCompile("(?m)^\\| *`?maxDepth`? *\\|").MatchString(table) {
 			t.Error("Configuration Options section must contain the general options table")
 		}
 	})
 
 	t.Run("blockPrivateIPs row", func(t *testing.T) {
-		row := regexp.MustCompile("(?m)^\\| *`?blockPrivateIPs`? *\\| *`?bool`? *\\| *`?true`? *\\|([^\\n]+)\\| *$").FindStringSubmatch(readme)
+		row := regexp.MustCompile("(?m)^\\| *`?blockPrivateIPs`? *\\| *`?bool`? *\\| *`?true`? *\\|([^\\n]+)\\| *$").FindStringSubmatch(table)
 		if row == nil {
 			t.Fatal("configuration table must document blockPrivateIPs with type bool and default true")
 		}
